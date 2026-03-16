@@ -16,3 +16,21 @@ production:
   username: <%= ENV['POSTGRES_USER'] %>
   password: <%= ENV['POSTGRES_PASSWORD'] %>
   host: db
+
+cable:
+  production:
+    <<: *default
+    database: flash_sale_production
+    host: db
+
+queue:
+  production:
+    <<: *default
+    database: flash_sale_production
+    host: db
+
+cache:
+  production:
+    <<: *default
+    database: flash_sale_production
+    host: db
