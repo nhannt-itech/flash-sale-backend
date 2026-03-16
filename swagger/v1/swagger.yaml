@@ -1,0 +1,33 @@
+---
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+paths:
+  "/api/v1/orders":
+    post:
+      summary: create order
+      tags:
+      - Orders
+      parameters: []
+      responses:
+        '201':
+          description: successful
+        '422':
+          description: invalid request or out of stock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                customer_name:
+                  type: string
+              required:
+              - product_id
+              - customer_name
+servers:
+- url: http://localhost:3000
+  escription: Local Development Server

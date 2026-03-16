@@ -9,3 +9,10 @@ development:
 test:
   <<: *default
   database: flash_sale_test
+  
+production:
+  <<: *default
+  database: flash_sale_production
+  username: <%= ENV['POSTGRES_USER'] %>
+  password: <%= ENV['POSTGRES_PASSWORD'] %>
+  host: db

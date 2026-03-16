@@ -1,9 +1,20 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# db/seeds.rb
+
+puts "Cleaning database..."
+Order.destroy_all
+Product.destroy_all
+
+puts "Creating products..."
+
+products = [
+  { name: 'iPhone 15 Pro', stock: 10, price: 999.99 },
+  { name: 'MacBook Pro M3', stock: 5, price: 1999.99 },
+  { name: 'AirPods Pro', stock: 50, price: 249.00 },
+  { name: 'Flash Sale Item', stock: 1, price: 1.00 }
+]
+
+products.each do |product_data|
+  Product.create!(product_data)
+end
+
+puts "Created #{Product.count} products."
