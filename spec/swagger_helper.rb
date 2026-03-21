@@ -21,13 +21,7 @@ RSpec.configure do |config|
         title: 'API V1',
         version: 'v1'
       },
-      paths: {},
-      servers: [
-        {
-          url: ENV.fetch('API_URL'),
-          description: ENV.fetch('RAILS_ENV', 'development')
-        }
-      ]
+      paths: {}
     }
   }
 
