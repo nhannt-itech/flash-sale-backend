@@ -24,8 +24,8 @@ RSpec.configure do |config|
       paths: {},
       servers: [
         {
-          url: 'http://localhost:3000',
-          escription: 'Local Development Server'
+          url: ENV.fetch('API_URL'),
+          description: ENV.fetch('RAILS_ENV', 'development')
         }
       ]
     }

@@ -28,6 +28,3 @@ paths:
               required:
               - product_id
               - customer_name
-servers:
-- url: http://localhost:3000
-  escription: Local Development Server

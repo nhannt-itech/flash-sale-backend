@@ -50,10 +50,10 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   gem "rspec-rails"
-  gem "rswag-specs"
   gem "factory_bot_rails"
   gem "faker"
 end
 
 gem "rswag-api"
 gem "rswag-ui"
+gem "rswag-specs"
