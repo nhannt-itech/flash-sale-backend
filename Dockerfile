@@ -13,15 +13,14 @@ WORKDIR /app
 RUN gem install bundler -v 2.6.2
 
 # Define Ruby/Bundler environment variables to prevent "command not found"
-ENV BUNDLE_PATH=/app/vendor/bundle
-ENV BUNDLE_BIN=/app/vendor/bundle/bin
+ENV BUNDLE_PATH=/usr/local/bundle
+ENV BUNDLE_BIN=/usr/local/bundle/bin
 ENV PATH="${BUNDLE_BIN}:${PATH}"
 
 # Copy Gemfile first to leverage Docker layer caching
 COPY Gemfile Gemfile.lock ./
-# Optimization: install gems into the vendor folder
 # FIX: Added --binstubs to ensure 'sidekiq' and 'rails' executables are created in BUNDLE_BIN
-RUN bundle install --jobs 4 --retry 3 && bundle binstubs sidekiq
+RUN bundle install --jobs 4 --retry 3
 
 # Copy the rest of the application code
 COPY . .

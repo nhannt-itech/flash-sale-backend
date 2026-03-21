@@ -43,6 +43,3 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
-
-/vendor/bundle/
-/vendor/cache/

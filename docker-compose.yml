@@ -4,7 +4,6 @@ services:
     environment:
       POSTGRES_PASSWORD: password
     volumes:
-      # Persist database data across container restarts
       - postgres_data:/var/lib/postgresql/data
 
   redis:
@@ -12,18 +11,12 @@ services:
 
   web:
     build: .
-    # Ensure the container starts in the app directory to locate Gemfile/config
     working_dir: /app
     env_file:
       - .env
-    volumes:
-      # Protect container gems from being overwritten by the host mount (Volume Shadowing)
-      - /app/vendor/bundle
     ports:
       - "3000:3000"
     environment:
-      # Explicitly set the gem path to ensure Rails finds all dependencies
-      - BUNDLE_PATH=/app/vendor/bundle
       - DATABASE_URL=postgres://postgres:password@db:5432/flash_sale_production
       - REDIS_URL=redis://redis:6379/1
       - RAILS_ENV=production
@@ -34,14 +27,11 @@ services:
 
   sidekiq:
     build: .
-    # Execute Sidekiq within the bundled environment context
-    command: bundle exec /app/vendor/bundle/bin/sidekiq
+    command: bundle exec sidekiq
     working_dir: /app
-    volumes:
-      # Share the same anonymous volume for gems to maintain consistency
-      - /app/vendor/bundle
+    env_file:
+      - .env
     environment:
-      - BUNDLE_PATH=/app/vendor/bundle
       - DATABASE_URL=postgres://postgres:password@db:5432/flash_sale_production
       - REDIS_URL=redis://redis:6379/1
       - RAILS_ENV=production
@@ -50,5 +40,4 @@ services:
       - redis
 
 volumes:
-  # Named volume for PostgreSQL persistence
   postgres_data:
