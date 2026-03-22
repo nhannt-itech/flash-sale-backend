@@ -1,5 +1,3 @@
-require "redis-client"
-
 module RedisGate
   REDIS_CONFIG = RedisClient.config(
     url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"),
@@ -24,6 +22,14 @@ module RedisGate
 
     def eval(script, keys: [], args: [])
       CLIENT_POOL.call("EVAL", script, keys.size, *keys, *args)
+    end
+
+    def lock_manager
+      @lock_manager ||= Redlock::Client.new([ CLIENT_POOL ])
+    end
+
+    def lock(key, ttl, options = {}, &block)
+      lock_manager.lock!(key, ttl, options, &block)
     end
   end
 end

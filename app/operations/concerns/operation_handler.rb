@@ -1,4 +1,3 @@
-# app/operations/concerns/operation_handler.rb
 module OperationHandler
   extend ActiveSupport::Concern
 
