@@ -19,6 +19,8 @@ class Order < ApplicationRecord
   def fully_paid?
     payments.success.sum(:amount) >= total_amount
   end
+
+  accepts_nested_attributes_for :order_items
 end
 
 # == Schema Information
