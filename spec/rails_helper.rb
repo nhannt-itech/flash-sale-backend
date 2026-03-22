@@ -1,3 +1,19 @@
+require 'simplecov'
+
+# puts "--------------------------------------------------"
+# puts "🚀 CHECK: Rails Helper is being LOADED!"
+# puts "🚀 ENV COVERAGE: #{ENV['COVERAGE']}"
+# puts "--------------------------------------------------"
+
+SimpleCov.start 'rails' do
+  add_filter '/spec/'
+  add_group 'Models', 'app/models'
+  add_group 'Controllers', 'app/controllers'
+  add_group 'Workers', 'app/workers'
+
+  at_exit { SimpleCov.result.format! }
+end
+
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require 'spec_helper'
 ENV['RAILS_ENV'] ||= 'test'
