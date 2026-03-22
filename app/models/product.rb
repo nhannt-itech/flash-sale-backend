@@ -1,19 +1,17 @@
 class Product < ApplicationRecord
-  has_many :orders
+  has_many :order_items, dependent: :restrict_with_exception
+  has_many :orders, through: :order_items
 
-  validates :name, presence: true
-  validates :stock, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validates :price, numericality: { greater_than: 0 }
+  has_one :stock, as: :storable, dependent: :destroy
 end
 
 # == Schema Information
 #
 # Table name: products
 #
-#  id         :integer          not null, primary key
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  price      :decimal(15, 2)   not null
 #  created_at :datetime         not null
-#  name       :string
-#  price      :decimal(, )
-#  stock      :integer
 #  updated_at :datetime         not null
 #

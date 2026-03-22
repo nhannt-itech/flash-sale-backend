@@ -8,10 +8,9 @@ end
 #
 # Table name: products
 #
-#  id         :integer          not null, primary key
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  price      :decimal(15, 2)   not null
 #  created_at :datetime         not null
-#  name       :string
-#  price      :decimal(, )
-#  stock      :integer
 #  updated_at :datetime         not null
 #

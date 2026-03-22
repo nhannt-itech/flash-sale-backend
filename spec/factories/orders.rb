@@ -10,14 +10,23 @@ end
 #
 # Table name: orders
 #
-#  id            :integer          not null, primary key
-#  created_at    :datetime         not null
-#  customer_name :string
-#  product_id    :integer          not null
-#  status        :integer
-#  updated_at    :datetime         not null
+#  id           :bigint           not null, primary key
+#  discarded_at :datetime
+#  expires_at   :datetime         not null
+#  status       :integer          default("pending"), not null
+#  total_amount :decimal(15, 2)   default(0.0), not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  user_id      :bigint           not null
 #
 # Indexes
 #
-#  index_orders_on_product_id  (product_id)
+#  index_orders_on_expires_at                  (expires_at)
+#  index_orders_on_status                      (status)
+#  index_orders_on_status_and_expires_at_kept  (status,expires_at) WHERE (discarded_at IS NULL)
+#  index_orders_on_user_id                     (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
 #

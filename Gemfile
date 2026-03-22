@@ -56,13 +56,17 @@ group :development, :test do
   gem "dotenv-rails"
   gem "rspec_junit_formatter"
   gem "simplecov", require: false
+  gem "pry-rails"
 end
 
 group :development do
-  gem "annotate"
+  gem "annotaterb"
 end
 
 gem "rswag-api"
 gem "rswag-ui"
 gem "rswag-specs"
 gem "redis", "~> 5.0"
+gem "redlock"
+gem "discard", "~> 1.3"
+gem "dry-validation"
