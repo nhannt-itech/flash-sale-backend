@@ -58,6 +58,11 @@ group :development, :test do
   gem "simplecov", require: false
 end
 
+group :development do
+  gem "annotate"
+end
+
 gem "rswag-api"
 gem "rswag-ui"
 gem "rswag-specs"
+gem "redis", "~> 5.0"
