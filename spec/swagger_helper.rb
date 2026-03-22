@@ -21,13 +21,7 @@ RSpec.configure do |config|
         title: 'API V1',
         version: 'v1'
       },
-      paths: {},
-      servers: [
-        {
-          url: 'http://localhost:3000',
-          escription: 'Local Development Server'
-        }
-      ]
+      paths: {}
     }
   }
 

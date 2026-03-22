@@ -1,42 +1,51 @@
+x-app-defaults: &app-defaults
+  build: .
+  working_dir: /app
+  env_file:
+    - .env
+  environment:
+    - REDIS_URL=redis://redis:6379/1
+    - POSTGRES_HOST=db
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   db:
     image: postgres:15-alpine
+    env_file:
+      - .env
     environment:
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: flash_sale
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   web:
-    build: .
-    env_file:
-      - .env
-    volumes:
-      - .:/app
+    <<: *app-defaults
     ports:
       - "3000:3000"
-    environment:
-      DATABASE_URL: postgres://postgres:password@db:5432/flash_sale_development
-      REDIS_URL: redis://redis:6379/1
-      RAILS_ENV: production
-      RACK_ENV: production
-    depends_on:
-      - db
-      - redis
+    command: bundle exec rails s -b '0.0.0.0'
 
   sidekiq:
-    build: .
+    <<: *app-defaults
     command: bundle exec sidekiq
-    volumes:
-      - .:/app
-    environment:
-      DATABASE_URL: postgres://postgres:password@db:5432/flash_sale_development
-      REDIS_URL: redis://redis:6379/1
-    depends_on:
-      - db
-      - redis
 
 volumes:
   postgres_data:

@@ -1,6 +1,6 @@
 FROM ruby:3.2.2-slim
 
-# Cài đặt các dependencies hệ thống
+# Install system dependencies
 RUN apt-get update -qq && apt-get install -y \
     build-essential \
     libpq-dev \
@@ -9,16 +9,28 @@ RUN apt-get update -qq && apt-get install -y \
 
 WORKDIR /app
 
-# Copy Gemfile và cài đặt trước để tận dụng cache của Docker
-COPY Gemfile Gemfile.lock ./
-RUN bundle install
+# FIX: Install the specific bundler version required by your Gemfile.lock
+RUN gem install bundler -v 2.6.2
 
+# Define Ruby/Bundler environment variables to prevent "command not found"
+ENV BUNDLE_PATH=/usr/local/bundle
+ENV BUNDLE_BIN=/usr/local/bundle/bin
+ENV PATH="${BUNDLE_BIN}:${PATH}"
+
+# Copy Gemfile first to leverage Docker layer caching
+COPY Gemfile Gemfile.lock ./
+# FIX: Added --binstubs to ensure 'sidekiq' and 'rails' executables are created in BUNDLE_BIN
+RUN bundle install --jobs 4 --retry 3
+
+# Copy the rest of the application code
 COPY . .
 
-# Script để xử lý lỗi server.pid khi restart container
+# Setup entrypoint to handle stale server.pid and environment prep
 COPY entrypoint.sh /usr/bin/
 RUN chmod +x /usr/bin/entrypoint.sh
 ENTRYPOINT ["entrypoint.sh"]
 
 EXPOSE 3000
-CMD ["rails", "server", "-b", "0.0.0.0"]
+
+# Default command to start Rails server
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0"]

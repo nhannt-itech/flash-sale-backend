@@ -1,36 +1,29 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  url: <%= ENV.fetch('DATABASE_URL') %>
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV.fetch("POSTGRES_USER") %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") %>
+  host: <%= ENV.fetch("POSTGRES_HOST") { 'db' } %>
 
 development:
   <<: *default
+  database: flash_sale_development
+
 test:
   <<: *default
   database: flash_sale_test
-  
+
 production:
-  <<: *default
-  database: flash_sale_production
-  username: <%= ENV['POSTGRES_USER'] %>
-  password: <%= ENV['POSTGRES_PASSWORD'] %>
-  host: db
-
-cable:
-  production:
+  primary: &primary_production
     <<: *default
-    database: flash_sale_production
-    host: db
+    database: flash_sale
 
-queue:
-  production:
-    <<: *default
-    database: flash_sale_production
-    host: db
+  cable:
+    <<: *primary_production
+  
+  queue:
+    <<: *primary_production
 
-cache:
-  production:
-    <<: *default
-    database: flash_sale_production
-    host: db
+  cache:
+    <<: *primary_production
