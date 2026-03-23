@@ -57,6 +57,7 @@ group :development, :test do
   gem "dotenv-rails"
   gem "rspec_junit_formatter"
   gem "simplecov", require: false
+  gem "simplecov_json_formatter", require: false
   gem "pry-rails"
 end
 

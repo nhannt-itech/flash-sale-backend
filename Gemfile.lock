@@ -492,6 +492,7 @@ DEPENDENCIES
   rubocop-rspec
   sidekiq
   simplecov
+  simplecov_json_formatter
   solid_cable
   solid_cache
   solid_queue
