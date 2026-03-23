@@ -1,8 +1,13 @@
 FactoryBot.define do
   factory :product do
-    name { "MyString" }
-    stock { 1 }
-    price { "9.99" }
+    sequence(:name) { |n| "Product #{n}" }
+    price { 50.0 }
+
+    trait :with_stock do
+      after(:create) do |product|
+        create(:stock, storable: product)
+      end
+    end
   end
 end
 

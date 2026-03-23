@@ -2,9 +2,9 @@ class OrderItem < ApplicationRecord
   belongs_to :order
   belongs_to :product
 
-  def subtotal
-    quantity * unit_price
-  end
+  # def subtotal
+  #   quantity * unit_price
+  # end
 end
 
 # == Schema Information

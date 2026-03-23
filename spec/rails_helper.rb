@@ -33,3 +33,5 @@ RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   config.include ActiveSupport::Testing::TimeHelpers
 end
+
+Dir[Rails.root.join('spec/support/**/*.rb')].each { |f| require f }

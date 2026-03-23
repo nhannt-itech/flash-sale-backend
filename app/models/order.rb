@@ -16,9 +16,9 @@ class Order < ApplicationRecord
 
   scope :to_be_expired, -> { kept.pending.where("expires_at <= ?", Time.current) }
 
-  def fully_paid?
-    payments.success.sum(:amount) >= total_amount
-  end
+  # def fully_paid?
+  #   payments.success.sum(:amount) >= total_amount
+  # end
 
   accepts_nested_attributes_for :order_items
 end
