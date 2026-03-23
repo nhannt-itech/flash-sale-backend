@@ -49,6 +49,7 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+  gem "rubocop-rspec", require: false
 
   gem "rspec-rails"
   gem "factory_bot_rails"
@@ -70,3 +71,4 @@ gem "redis", "~> 5.0"
 gem "redlock"
 gem "discard", "~> 1.3"
 gem "dry-validation"
+gem "blueprinter"

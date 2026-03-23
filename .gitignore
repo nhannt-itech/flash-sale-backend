@@ -32,4 +32,5 @@
 /config/*.key
 
 /coverage
+/rspec.xml
 

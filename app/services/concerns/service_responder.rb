@@ -1,0 +1,13 @@
+module ServiceResponder
+  extend ActiveSupport::Concern
+
+  private
+
+  def success(data = nil, status: :ok)
+    ServiceResult.success(data, status: status)
+  end
+
+  def failure(errors, status: :unprocessable_entity)
+    ServiceResult.failure(errors, status: status)
+  end
+end
