@@ -6,7 +6,7 @@ describe Orders::PlaceOrderService do
   let(:mock_lock_manager) { instance_double(Redlock::Client) }
 
   before do
-    allow(KV).to receive(:lock_manager).and_return(mock_lock_manager)
+    allow(Redlock::Client).to receive(:new).and_return(mock_lock_manager)
     allow(mock_lock_manager).to receive(:lock).and_yield(true)
   end
 

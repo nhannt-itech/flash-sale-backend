@@ -12,7 +12,7 @@ module Orders
       user    = User.find_or_create_by!(identifier: @params[:email])
       product = Product.find_by!(id: @params[:product_id])
 
-      KV.lock_manager.lock(lock_key, LOCK_TTL, retry_count: 10, retry_delay: 200) do |acquired|
+      Redlock::Client.new([ REDIS_LOCK ]).lock(lock_key, LOCK_TTL, retry_count: 10, retry_delay: 200) do |acquired|
         return failure([ "Inventory is currently being updated. Please retry." ], status: :conflict) unless acquired
 
         order = ActiveRecord::Base.transaction do

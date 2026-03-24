@@ -65,6 +65,10 @@ group :development do
   gem "annotaterb"
 end
 
+group :test do
+  gem "fakeredis"
+end
+
 gem "rswag-api"
 gem "rswag-ui"
 gem "rswag-specs"

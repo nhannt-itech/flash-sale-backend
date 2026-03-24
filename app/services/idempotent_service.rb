@@ -13,7 +13,7 @@ class IdempotentService < BaseService
   end
 
   def call
-    if KV.set_if_not_exists(@key, PROCESSING_STATE, expires_in: @processing_ttl) == "OK"
+    if Rails.cache.write(@key, PROCESSING_STATE, unless_exist: true, expires_in: @processing_ttl)
       return execute_and_cache
     end
 
@@ -26,24 +26,22 @@ class IdempotentService < BaseService
     result = @block.call
 
     if result.success?
-      KV.set(@key, result.data.to_json, expires_in: @success_ttl)
+      Rails.cache.write(@key, result.data, expires_in: @success_ttl)
     else
-      KV.del(@key)
+      Rails.cache.delete(@key)
     end
 
     result
   rescue StandardError => e
-    KV.del(@key)
+    Rails.cache.delete(@key)
 
     raise e
   end
 
   def resolve_existing
-    existing = KV.get(@key)
+    data = Rails.cache.read(@key)
 
-    if existing && existing != PROCESSING_STATE
-      data = JSON.parse(existing, object_class: OpenStruct)
-
+    if data.present? && data != PROCESSING_STATE
       return success(data, status: :ok)
     end
 
