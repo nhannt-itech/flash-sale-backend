@@ -1,11 +1,18 @@
+require "redlock"
+
 if Rails.env.test?
   require "fakeredis"
 
   REDIS      = Redis.new
   REDIS_LOCK = Redis.new
+  RED_LOCK   = Redlock::Client.new([ REDIS_LOCK ])
 else
-  redis_config = RedisClient.config(host: "localhost", port: 6379, password: nil, db: 0)
+  require "redis"
 
-  REDIS      = redis_config
-  REDIS_LOCK = redis_config.new_pool(timeout: 0.5, size: 5)
+  redis_url = ENV.fetch("REDIS_URL", "redis://localhost:6379/1")
+  config     = RedisClient.config(url: redis_url, db: 1)
+
+  REDIS      = config
+  REDIS_LOCK = config.new_pool(timeout: 0.5, size: 5)
+  RED_LOCK   = Redlock::Client.new([ REDIS_LOCK ])
 end
