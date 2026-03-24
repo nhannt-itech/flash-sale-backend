@@ -26,19 +26,25 @@ describe IdempotentService do
         expect(block_spy[:executed]).to be true
         expect(result.success?).to be true
         expect(result.data).to eq(success_data)
-        expect(Rails.cache.read(cache_key)).to eq(success_data)
+        expect(Rails.cache.read("idempotency:#{cache_key}")).to eq(success_data)
       end
 
       it "sets the correct TTLs for both processing and success states" do
-        expect(Rails.cache).to receive(:write)
-          .with(cache_key, "processing", hash_including(expires_in: processing_ttl))
-          .and_call_original
-
-        expect(Rails.cache).to receive(:write)
-          .with(cache_key, success_data, hash_including(expires_in: success_ttl))
-          .and_call_original
+        allow(Rails.cache).to receive(:write).and_call_original
+        full_key = "idempotency:#{cache_key}"
 
         service.call
+
+        expect(Rails.cache).to have_received(:write).with(
+          full_key,
+          "processing",
+          hash_including(expires_in: processing_ttl)
+        ).ordered
+        expect(Rails.cache).to have_received(:write).with(
+          full_key,
+          success_data,
+          hash_including(expires_in: success_ttl)
+        ).ordered
       end
 
       context "when the block returns a failure" do
@@ -63,7 +69,7 @@ describe IdempotentService do
     end
 
     context "when the key is in 'processing' state (Concurrent Call)" do
-      before { Rails.cache.write(cache_key, "processing", expires_in: processing_ttl) }
+      before { Rails.cache.write("idempotency:#{cache_key}", "processing", expires_in: processing_ttl) }
 
       it "returns a too_many_requests failure without executing the block" do
         result = service.call
@@ -75,7 +81,7 @@ describe IdempotentService do
     end
 
     context "when the key already contains success data (Subsequent Call)" do
-      before { Rails.cache.write(cache_key, success_data, expires_in: success_ttl) }
+      before { Rails.cache.write("idempotency:#{cache_key}", success_data, expires_in: success_ttl) }
 
       it "returns the cached data directly" do
         result = service.call

@@ -15,7 +15,7 @@ module Api
 
       private
 
-      def idempotency_key = "idempotency:orders:#{request.headers['X-Idempotency-Key']}"
+      def idempotency_key = "orders:#{request.headers['X-Idempotency-Key']}"
     end
   end
 end
