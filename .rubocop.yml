@@ -42,5 +42,4 @@ RSpec/VariableName:
     - 'spec/requests/**/*'
 
 RSpec/MultipleMemoizedHelpers:
-  Exclude:
-    - 'spec/requests/**/*'
+  Enabled: false
