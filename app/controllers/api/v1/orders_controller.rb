@@ -6,7 +6,7 @@ module Api
       def create
         order_params = validate_with!(Orders::CreateContract)
 
-        result = ::IdempotentExecutor.call(idempotency_key) do
+        result = ::IdempotentService.call(idempotency_key) do
           ::Orders::PlaceOrderService.call(order_params)
         end
 

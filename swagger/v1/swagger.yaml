@@ -6,25 +6,92 @@ info:
 paths:
   "/api/v1/orders":
     post:
-      summary: create order
+      summary: Creates an order
       tags:
       - Orders
-      parameters: []
+      parameters:
+      - name: X-Idempotency-Key
+        in: header
+        required: true
+        description: Unique UUID per logical request
+        schema:
+          type: string
       responses:
         '201':
-          description: successful
+          description: order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - status
+                - total_amount
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  status:
+                    type: string
+                    example: pending
+                  total_amount:
+                    type: string
+                    example: '39.98'
+        '400':
+          description: missing X-Idempotency-Key header
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - errors
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                      example: X-Idempotency-Key header is required
         '422':
-          description: invalid request or out of stock
+          description: invalid request params
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - errors
+                properties:
+                  errors:
+                    type: object
+                    example:
+                      quantity:
+                      - must be greater than 0
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              required:
+              - quantity
+              - email
+              - product_id
+              - unit_price
+              - total_amount
               properties:
+                quantity:
+                  type: integer
+                  example: 2
+                email:
+                  type: string
+                  example: customer@example.com
                 product_id:
                   type: integer
-                customer_name:
+                  example: 1
+                unit_price:
                   type: string
-              required:
-              - product_id
-              - customer_name
+                  format: decimal
+                  example: '19.99'
+                total_amount:
+                  type: string
+                  format: decimal
+                  example: '39.98'
+        required: true

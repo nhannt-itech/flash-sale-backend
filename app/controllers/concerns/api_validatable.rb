@@ -1,4 +1,3 @@
-# app/controllers/concerns/api_validatable.rb
 module ApiValidatable
   extend ActiveSupport::Concern
 

@@ -14,7 +14,7 @@ class ApplicationController < ActionController::API
   def validate_idempotency_key!
     return if request.headers["X-Idempotency-Key"].present?
 
-    render json: { error: "X-Idempotency-Key header is required" }, status: :bad_request
+    render json: { errors: [ "X-Idempotency-Key header is required" ] }, status: :bad_request
   end
 
   def render_result(result, blueprint: nil)

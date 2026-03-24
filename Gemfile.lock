@@ -157,6 +157,7 @@ GEM
       railties (>= 6.1.0)
     faker (3.6.1)
       i18n (>= 1.8.11, < 2)
+    fakeredis (0.1.4)
     ffi (1.17.3-aarch64-linux-gnu)
     ffi (1.17.3-aarch64-linux-musl)
     ffi (1.17.3-arm-linux-gnu)
@@ -475,6 +476,7 @@ DEPENDENCIES
   dry-validation
   factory_bot_rails
   faker
+  fakeredis
   image_processing (~> 1.2)
   kamal
   pg (~> 1.1)

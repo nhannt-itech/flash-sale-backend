@@ -1,8 +1,36 @@
 FactoryBot.define do
   factory :order do
-    product { nil }
-    customer_name { "MyString" }
-    status { 1 }
+    association :user
+    total_amount { 100.0 }
+    status { :pending }
+    expires_at { 30.minutes.from_now }
+
+    trait :paid do
+      status { :paid }
+    end
+
+    trait :cancelled do
+      status { :cancelled }
+    end
+
+    trait :expired do
+      expires_at { 1.minute.ago }
+    end
+
+    trait :discarded do
+      discarded_at { Time.current }
+    end
+
+    trait :with_items do
+      transient do
+        items_count { 2 }
+      end
+
+      after(:create) do |order, evaluator|
+        create_list(:order_item, evaluator.items_count, order: order)
+        order.update(total_amount: order.order_items.sum('price * quantity'))
+      end
+    end
   end
 end
 
