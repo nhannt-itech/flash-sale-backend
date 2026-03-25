@@ -1,32 +1,52 @@
+# frozen_string_literal: true
+
 module Orders
   class PlaceOrderService < BaseService
     include ServiceResponder
     include Lockable
+
+    ERR = {
+      PRICE_CHANGED: [ "Product price has changed. Please refresh the page." ],
+      OUT_OF_STOCK:  [ "Insufficient stock." ],
+      HIGH_TRAFFIC:  [ "High traffic on this item. Please try again shortly." ]
+    }.freeze
 
     def initialize(params)
       @params = params
     end
 
     def call
-      user     = User.find_or_create_by!(identifier: @params[:email])
-      product  = Product.find_by!(id: @params[:product_id])
-      quantity = @params[:quantity]
+      return validation_errors if validation_errors
+
+      user = User.find_or_create_by!(identifier: @params[:email])
 
       order = with_distributed_lock(lock_key) do
         ActiveRecord::Base.transaction do
-          ::Stocks::ReserveService.call(product, quantity)
+          ::Stocks::ReserveService.call(product, @params[:quantity])
           ::Orders::CreateRecordService.call(@params, user: user)
         end
       end
 
       success(order, status: :created)
     rescue LockAcquisitionError
-      failure([ "High traffic on this item. Please refresh or try again shortly." ], status: :conflict)
+      failure(ERR[:HIGH_TRAFFIC], status: :conflict)
+    rescue ::Stocks::ReserveService::InsufficientStockError
+      failure(ERR[:OUT_OF_STOCK], status: :unprocessable_entity)
     end
 
     private
 
-    def lock_key = "LockStock:Product:#{@params[:product_id]}"
+    def validation_errors
+      return failure(ERR[:PRICE_CHANGED], status: :unprocessable_entity) if price_changed?
+      return failure(ERR[:OUT_OF_STOCK], status: :unprocessable_entity) if out_of_stock?
+
+      nil
+    end
+
+    def lock_key       = "LockStock:Product:#{@params[:product_id]}"
+    def product        = @product ||= Product.find(@params[:product_id])
+    def price_changed? = product.price.to_f    != @params[:unit_price].to_f
+    def out_of_stock?  = product.stock.quantity < @params[:quantity].to_i
   end
 end
 

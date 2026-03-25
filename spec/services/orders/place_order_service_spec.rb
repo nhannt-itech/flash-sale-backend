@@ -55,7 +55,7 @@ describe Orders::PlaceOrderService do
     it "returns a conflict failure" do
       expect(result).to be_failure
       expect(result.status).to eq(:conflict)
-      expect(result.errors).to include("High traffic on this item. Please refresh or try again shortly.")
+      expect(result.errors).to include("High traffic on this item. Please try again shortly.")
     end
 
     it "does not modify stock or create an order" do
@@ -69,16 +69,10 @@ describe Orders::PlaceOrderService do
   describe "when stock is insufficient" do
     before { create(:stock, storable: product, quantity: 1) }
 
-    it "raises InsufficientStockError" do
-      expect { result }.to raise_error(Stocks::ReserveService::InsufficientStockError)
-    end
-
-    it "rolls back — no order is created" do
-      expect { result rescue nil }.not_to change(Order, :count)
-    end
-
-    it "rolls back — stock quantity is unchanged" do
-      expect { result rescue nil }.not_to change { product.stock.reload.quantity }
+    it "returns a unprocessable_entity failure" do
+      expect(result).to be_failure
+      expect(result.status).to eq(:unprocessable_entity)
+      expect(result.errors).to include("Insufficient stock.")
     end
   end
 

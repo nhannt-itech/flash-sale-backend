@@ -11,7 +11,7 @@ module Stocks
       stock = Stock.find_by!(storable: @storable)
 
       if stock.quantity < @quantity
-        raise InsufficientStockError, "Insufficient stock for #{@storable.class.name} ID: #{@storable.id}"
+        raise InsufficientStockError
       end
 
       stock.update!(quantity: stock.quantity - @quantity)
