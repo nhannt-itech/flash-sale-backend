@@ -24,7 +24,7 @@ Rails.application.configure do
   end
 
   # Change to :null_store to avoid any caching.
-  config.cache_store = :redis_cache_store, { host: "localhost", port: 6379, password: nil, db: 8 }
+  config.cache_store = :redis_cache_store, { host: "localhost", port: 6379, password: nil, db: 0 }
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
