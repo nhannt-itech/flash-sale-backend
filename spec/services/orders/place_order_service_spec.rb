@@ -6,6 +6,7 @@ describe Orders::PlaceOrderService do
 
   before do
     allow(RED_LOCK).to receive(:lock).and_yield(true)
+    allow(Orders::CancelExpiredJob).to receive(:perform_in)
   end
 
   describe "successful order placement" do
@@ -44,6 +45,15 @@ describe Orders::PlaceOrderService do
         retry_delay: 200
       )
     end
+
+    it "schedules an automatic cancellation job after the expiry period" do
+      result
+
+      expect(Orders::CancelExpiredJob).to have_received(:perform_in).with(
+        Orders::EXPIRY,
+        result.data.id
+      )
+    end
   end
 
   describe "when the lock cannot be acquired" do
@@ -66,13 +76,28 @@ describe Orders::PlaceOrderService do
     end
   end
 
-  describe "when stock is insufficient" do
-    before { create(:stock, storable: product, quantity: 1) }
-
+  shared_examples "returning insufficient stock error" do
     it "returns a unprocessable_entity failure" do
       expect(result).to be_failure
       expect(result.status).to eq(:unprocessable_entity)
       expect(result.errors).to include("Insufficient stock.")
+    end
+  end
+
+  describe "when stock is insufficient" do
+    context "when during initial validation" do
+      before { create(:stock, storable: product, quantity: 1) }
+
+      it_behaves_like "returning insufficient stock error"
+    end
+
+    context "when during reservation (race condition)" do
+      before do
+        create(:stock, storable: product, quantity: 10)
+        allow(Stocks::ReserveService).to receive(:call).and_raise(::Stocks::ReserveService::InsufficientStockError)
+      end
+
+      it_behaves_like "returning insufficient stock error"
     end
   end
 

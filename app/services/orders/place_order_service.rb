@@ -27,6 +27,8 @@ module Orders
         end
       end
 
+      Orders::CancelExpiredJob.perform_in(Orders::EXPIRY, order.id)
+
       success(order, status: :created)
     rescue LockAcquisitionError
       failure(ERR[:HIGH_TRAFFIC], status: :conflict)

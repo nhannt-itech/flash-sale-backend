@@ -32,12 +32,8 @@ describe Orders::CreateRecordService do
         end
       end
 
-      it 'creates exactly one order item' do
-        expect(result.order_items.size).to eq(1)
-      end
-
-      it 'assigns correct attributes to the order item' do
-        expect(result.order_items.first).to have_attributes(
+      it 'creates an order item with correct attributes' do
+        expect(result.order_item).to have_attributes(
           product_id: product.id,
           quantity:   2,
           unit_price: 50.0

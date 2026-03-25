@@ -8,3 +8,18 @@ FactoryBot.define do
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: users
+#
+#  id         :bigint           not null, primary key
+#  identifier :string           not null
+#  role       :integer          default("guest"), not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_identifier  (identifier) UNIQUE
+#

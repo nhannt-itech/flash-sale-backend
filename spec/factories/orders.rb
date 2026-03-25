@@ -20,17 +20,6 @@ FactoryBot.define do
     trait :discarded do
       discarded_at { Time.current }
     end
-
-    trait :with_items do
-      transient do
-        items_count { 2 }
-      end
-
-      after(:create) do |order, evaluator|
-        create_list(:order_item, evaluator.items_count, order: order)
-        order.update(total_amount: order.order_items.sum('price * quantity'))
-      end
-    end
   end
 end
 
@@ -41,6 +30,7 @@ end
 #  id           :bigint           not null, primary key
 #  discarded_at :datetime
 #  expires_at   :datetime         not null
+#  lock_version :integer          default(0), not null
 #  status       :integer          default("pending"), not null
 #  total_amount :decimal(15, 2)   default(0.0), not null
 #  created_at   :datetime         not null
