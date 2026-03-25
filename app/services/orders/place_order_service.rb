@@ -22,6 +22,9 @@ module Orders
 
       order = with_distributed_lock(lock_key) do
         ActiveRecord::Base.transaction do
+          # Support for demontration
+          sleep @params[:high_load] if @params[:high_load]
+
           ::Stocks::ReserveService.call(product, @params[:quantity])
           ::Orders::CreateRecordService.call(@params, user: user)
         end

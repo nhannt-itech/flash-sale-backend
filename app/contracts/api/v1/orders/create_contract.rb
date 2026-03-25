@@ -8,6 +8,9 @@ module Api
           required(:email).filled(:string)
           required(:unit_price).filled(:decimal, gt?: 0)
           required(:total_amount).filled(:decimal, gt?: 0)
+
+          # Support for demontration
+          optional(:high_load).filled(:integer)
         end
 
         rule(:quantity) do
