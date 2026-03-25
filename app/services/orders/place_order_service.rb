@@ -45,7 +45,7 @@ module Orders
 
     def lock_key       = "LockStock:Product:#{@params[:product_id]}"
     def product        = @product ||= Product.find(@params[:product_id])
-    def price_changed? = product.price.to_f    != @params[:unit_price].to_f
+    def price_changed? = product.price.to_d    != @params[:unit_price].to_d
     def out_of_stock?  = product.stock.quantity < @params[:quantity].to_i
   end
 end
