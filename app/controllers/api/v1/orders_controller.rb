@@ -6,9 +6,7 @@ module Api
       def create
         order_params = validate_with!(Orders::CreateContract)
 
-        result = ::IdempotentService.call(idempotency_key) do
-          ::Orders::PlaceOrderService.call(order_params)
-        end
+        ::Orders::PlaceOrderService.call(order_params)
 
         render_result(result, blueprint: OrderBlueprint)
       end
