@@ -9,7 +9,7 @@ module Orders
       Order.create!(
         user:         @user,
         total_amount: @params[:total_amount],
-        expires_at:   Orders::EXPIRY.from_now,
+        expires_at:   Order::PAYMENT_TIMEOUT.from_now,
         status:       :pending,
         order_item_attributes: {
           product_id: @params[:product_id],

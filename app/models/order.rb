@@ -1,13 +1,14 @@
 class Order < ApplicationRecord
   include Discard::Model
 
+  PAYMENT_TIMEOUT = 15.minutes
+
   belongs_to :user
 
   # NOTE: Orders are intentionally single-item for now (MVP scope).
   # Upgrade to has_many when multi-item cart is supported.
   # has_many :order_items, dependent: :restrict_with_exception
   has_one :order_item, dependent: :restrict_with_exception
-
   has_many :payments, dependent: :restrict_with_exception
 
   enum :status, {
@@ -18,10 +19,6 @@ class Order < ApplicationRecord
   }, default: :pending
 
   scope :to_be_expired, -> { kept.pending.where("expires_at <= ?", Time.current) }
-
-  # def fully_paid?
-  #   payments.success.sum(:amount) >= total_amount
-  # end
 
   accepts_nested_attributes_for :order_item
 end

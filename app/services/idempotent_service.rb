@@ -1,53 +1,54 @@
 class IdempotentService < BaseService
   include ServiceResponder
 
-  PROCESSING_TTL   = 30
-  SUCCESS_TTL      = 86_400
-  PROCESSING_STATE = "processing"
+  PROCESSING_TTL   = 30.seconds
+  SUCCESS_TTL      = 24.hours
 
-  def initialize(key, **options, &block)
-    @key            = key
-    @storage        = IdempotentCacheStorage.new
-    @processing_ttl = options.fetch(:processing_ttl, PROCESSING_TTL)
-    @success_ttl    = options.fetch(:success_ttl, SUCCESS_TTL)
+  def initialize(key, processing_ttl: PROCESSING_TTL, success_ttl: SUCCESS_TTL, &block)
+    @cache_key      = "idempotency:#{key}"
+    @processing_ttl = processing_ttl
+    @success_ttl    = success_ttl
     @block          = block
   end
 
   def call
-    return execute_with_safety if acquire_lock
-
-    resolve_existing
+    first_time_request? ? perform_and_cache_result : previous_result
   end
 
   private
 
-  def acquire_lock
-    @storage.lock(@key, @processing_ttl, PROCESSING_STATE)
+  def first_time_request?
+    Rails.cache.write(
+      @cache_key,
+      :processing,
+      unless_exist: true,
+      expires_in:   @processing_ttl
+    )
   end
 
-  def execute_with_safety
+  def perform_and_cache_result
     result = @block.call
 
     if result.success?
-      @storage.write(@key, result.data,  @success_ttl)
+      Rails.cache.write(@cache_key, result.data, expires_in: @success_ttl)
     else
-      @storage.delete(@key)
+      Rails.cache.delete(@cache_key)
     end
 
     result
   rescue StandardError => e
-    @storage.delete(@key)
+    Rails.cache.delete(@cache_key)
 
     raise e
   end
 
-  def resolve_existing
-    data = @storage.read(@key)
+  def previous_result
+    data = Rails.cache.read(@cache_key)
 
-    if data.present? && data != PROCESSING_STATE
-      return success(data, status: :ok)
+    if data == :processing
+      return failure([ "Your request is being processed. Please wait." ], status: :too_many_requests)
     end
 
-    failure([ "Your request is being processed. Please wait." ], status: :too_many_requests)
+    success(data, status: :ok)
   end
 end

@@ -12,7 +12,7 @@ describe IdempotentService do
   let(:success_ttl)    { 86_400 }
 
   let(:success_result) { ServiceResult.success(success_data, status: :created) }
-  let(:failure_result) { ServiceResult.failure([ "API Error" ], status: :unprocessable_entity) }
+  let(:failure_result) { ServiceResult.failure([ "API Error" ], status: :unprocessable_content) }
 
   let(:block_spy) { { executed: false, behavior: -> { success_result } } }
 
@@ -37,7 +37,7 @@ describe IdempotentService do
 
         expect(Rails.cache).to have_received(:write).with(
           full_key,
-          "processing",
+          :processing,
           hash_including(expires_in: processing_ttl)
         ).ordered
         expect(Rails.cache).to have_received(:write).with(
@@ -69,7 +69,7 @@ describe IdempotentService do
     end
 
     context "when the key is in 'processing' state (Concurrent Call)" do
-      before { Rails.cache.write("idempotency:#{cache_key}", "processing", expires_in: processing_ttl) }
+      before { Rails.cache.write("idempotency:#{cache_key}", :processing, expires_in: processing_ttl) }
 
       it "returns a too_many_requests failure without executing the block" do
         result = service.call

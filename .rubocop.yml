@@ -43,3 +43,7 @@ RSpec/VariableName:
 
 RSpec/MultipleMemoizedHelpers:
   Enabled: false
+  
+RSpec/DescribedClass:
+  Exclude:
+    - 'spec/controllers/concerns/**/*_spec.rb'

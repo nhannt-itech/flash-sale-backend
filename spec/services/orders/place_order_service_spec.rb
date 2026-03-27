@@ -39,7 +39,7 @@ describe Orders::PlaceOrderService do
       result
 
       expect(RED_LOCK).to have_received(:lock).with(
-        "LockStock:Product:#{product.id}",
+        "lock:stock:product:#{product.id}",
         Orders::PlaceOrderService::LOCK_TTL,
         retry_count: 10,
         retry_delay: 200
@@ -50,7 +50,7 @@ describe Orders::PlaceOrderService do
       result
 
       expect(Orders::CancelExpiredJob).to have_received(:perform_in).with(
-        Orders::EXPIRY,
+        Order::PAYMENT_TIMEOUT,
         result.data.id
       )
     end
@@ -77,9 +77,9 @@ describe Orders::PlaceOrderService do
   end
 
   shared_examples "returning insufficient stock error" do
-    it "returns a unprocessable_entity failure" do
+    it "returns a unprocessable_content failure" do
       expect(result).to be_failure
-      expect(result.status).to eq(:unprocessable_entity)
+      expect(result.status).to eq(:unprocessable_content)
       expect(result.errors).to include("Insufficient stock.")
     end
   end
