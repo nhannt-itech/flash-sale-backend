@@ -325,8 +325,6 @@ GEM
       redis-client (>= 0.22.0)
     redis-client (0.28.0)
       connection_pool
-    redlock (2.1.0)
-      redis-client (>= 0.14.1, < 1.0.0)
     regexp_parser (2.11.3)
     reline (0.6.3)
       io-console (~> 0.5)
@@ -484,7 +482,6 @@ DEPENDENCIES
   puma (>= 5.0)
   rails (~> 8.1.2)
   redis (~> 5.0)
-  redlock
   rspec-rails
   rspec_junit_formatter
   rswag-api

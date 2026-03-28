@@ -1,11 +1,12 @@
 describe Orders::PlaceOrderService do
-  subject(:result) { described_class.call(params) }
+  subject(:result) { service.call }
 
+  let(:service) { described_class.new(params) }
   let(:product) { create(:product) }
   let(:params)  { { email: "buyer@example.com", product_id: product.id, quantity: 2, total_amount: product.price * 2, unit_price: product.price } }
 
   before do
-    allow(RED_LOCK).to receive(:lock).and_yield(true)
+    allow(service).to receive(:with_distributed_lock!).and_yield
     allow(Orders::CancelExpiredJob).to receive(:perform_in)
   end
 
@@ -23,6 +24,7 @@ describe Orders::PlaceOrderService do
 
     it "reuses an existing user" do
       create(:user, identifier: "buyer@example.com")
+
       expect { result }.not_to change(User, :count)
     end
 
@@ -35,17 +37,6 @@ describe Orders::PlaceOrderService do
       expect(result.data.user.identifier).to eq("buyer@example.com")
     end
 
-    it "acquires a stock-scoped lock" do
-      result
-
-      expect(RED_LOCK).to have_received(:lock).with(
-        "lock:stock:product:#{product.id}",
-        Orders::PlaceOrderService::LOCK_TTL,
-        retry_count: 10,
-        retry_delay: 200
-      )
-    end
-
     it "schedules an automatic cancellation job after the expiry period" do
       result
 
@@ -56,10 +47,10 @@ describe Orders::PlaceOrderService do
     end
   end
 
-  describe "when the lock cannot be acquired" do
+  describe "the lock cannot be acquired" do
     before do
       create(:stock, storable: product, quantity: 10)
-      allow(RED_LOCK).to receive(:lock).and_yield(false)
+      allow(service).to receive(:with_distributed_lock!).and_raise(Lockable::LockAcquisitionError)
     end
 
     it "returns a conflict failure" do
@@ -76,22 +67,22 @@ describe Orders::PlaceOrderService do
     end
   end
 
-  shared_examples "returning insufficient stock error" do
-    it "returns a unprocessable_content failure" do
-      expect(result).to be_failure
-      expect(result.status).to eq(:unprocessable_content)
-      expect(result.errors).to include("Insufficient stock.")
+  describe "the stock is insufficient" do
+    shared_examples "returning insufficient stock error" do
+      it "returns a unprocessable_content failure" do
+        expect(result).to be_failure
+        expect(result.status).to eq(:unprocessable_content)
+        expect(result.errors).to include("Insufficient stock.")
+      end
     end
-  end
 
-  describe "when stock is insufficient" do
     context "when during initial validation" do
       before { create(:stock, storable: product, quantity: 1) }
 
       it_behaves_like "returning insufficient stock error"
     end
 
-    context "when during reservation (race condition)" do
+    context "when during reservation" do
       before do
         create(:stock, storable: product, quantity: 10)
         allow(Stocks::ReserveService).to receive(:call).and_raise(::Stocks::ReserveService::InsufficientStockError)
@@ -101,11 +92,20 @@ describe Orders::PlaceOrderService do
     end
   end
 
+  context 'when the product is invalid' do
+    let(:params)  { { email: "buyer@example.com", product_id: 999, quantity: 2, total_amount: 200.00, unit_price: 100.00 } }
+
+    it 'returns a not_found value' do
+      expect(result).to be_failure
+      expect(result.status).to eq(:not_found)
+      expect(result.errors).to include("Product is not found.")
+    end
+  end
+
   describe "transaction atomicity" do
     before do
       create(:stock, storable: product, quantity: 10)
-      allow(Orders::CreateRecordService).to receive(:call)
-        .and_raise(ActiveRecord::RecordInvalid)
+      allow(Orders::CreateRecordService).to receive(:call).and_raise(StandardError)
     end
 
     it "does not create an order" do
