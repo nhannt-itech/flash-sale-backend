@@ -19,32 +19,32 @@ class IdempotentService < BaseService
   private
 
   def first_time_request?
-    REDIS.set(@cache_key, PROCESSING, nx: true, ex: @processing_ttl)
+    Rails.cache.write(@cache_key, PROCESSING, expires_in: @processing_ttl, unless_exist: true)
   end
 
   def perform_and_cache_result
     result = @block.call
 
     if result.success?
-      REDIS.set(@cache_key, Marshal.dump(result), ex: @success_ttl)
+      Rails.cache.write(@cache_key, result, expires_in: @success_ttl)
     else
-      REDIS.del(@cache_key)
+      Rails.cache.delete(@cache_key)
     end
 
     result
   rescue StandardError => e
-    REDIS.del(@cache_key)
+    Rails.cache.delete(@cache_key)
 
     raise e
   end
 
   def previous_result
-    result = REDIS.get(@cache_key)
+    result = Rails.cache.read(@cache_key)
 
     if result == PROCESSING
       return failure([ "Your request is being processed. Please wait." ], status: :too_many_requests)
     end
 
-    Marshal.load(result)
+    result
   end
 end

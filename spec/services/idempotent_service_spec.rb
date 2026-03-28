@@ -8,37 +8,39 @@ describe IdempotentService do
 
   let(:cache_key)      { "test_key" }
   let(:full_key)       { "idempotency:#{cache_key}" }
-  let(:success_data)   { { order_id: 123 } }
   let(:processing_ttl) { 30.seconds }
   let(:success_ttl)    { 24.hours }
 
-  let(:success_result) { ServiceResult.success(success_data, status: :created) }
+  let(:success_result) { ServiceResult.success({ order_id: 123 }, status: :created) }
   let(:failure_result) { ServiceResult.failure([ "API Error" ], status: :unprocessable_content) }
+  let(:block_spy)      { { executed: false, behavior: -> { success_result } } }
 
-  let(:block_spy) { { executed: false, behavior: -> { success_result } } }
-
-  before { REDIS.flushdb }
+  before { Rails.cache.clear }
 
   describe "#call" do
     context "when the key does not exist (First Call)" do
       it "executes the block and caches the service result" do
-        result = service.call
+        result        = service.call
+        cached_result = Rails.cache.read(full_key)
 
         expect(block_spy[:executed]).to be true
-        expect(result).to eq(success_result)
-        expect(REDIS.get(full_key)).to eq(Marshal.dump(success_result))
+        [ result, cached_result ].each do |r|
+          expect(r.success?).to be true
+          expect(r.status).to eq(:created)
+          expect(r.data).to eq(success_result.data)
+        end
       end
 
-      it "sets the correct TTLs and options in order" do
-        allow(REDIS).to receive(:set).and_call_original
+      it "sets the correct options for Rails.cache" do
+        allow(Rails.cache).to receive(:write).and_call_original
 
         service.call
 
-        expect(REDIS).to have_received(:set).with(
-          full_key, "processing", hash_including(nx: true, ex: processing_ttl)
+        expect(Rails.cache).to have_received(:write).with(
+          full_key, "processing", expires_in: processing_ttl, unless_exist: true
         ).ordered
-        expect(REDIS).to have_received(:set).with(
-          full_key, Marshal.dump(success_result), hash_including(ex: success_ttl)
+        expect(Rails.cache).to have_received(:write).with(
+          full_key, success_result, expires_in: success_ttl
         ).ordered
       end
 
@@ -49,7 +51,7 @@ describe IdempotentService do
           result = service.call
 
           expect(result.failure?).to be true
-          expect(REDIS.exists?(full_key)).to be false
+          expect(Rails.cache.exist?(full_key)).to be false
         end
       end
 
@@ -58,13 +60,13 @@ describe IdempotentService do
 
         it "cleans up the cache and re-raises the error" do
           expect { service.call }.to raise_error(StandardError, "Boom")
-          expect(REDIS.exists?(full_key)).to be false
+          expect(Rails.cache.exist?(full_key)).to be false
         end
       end
     end
 
     context "when the key is in 'processing' state (Concurrent Call)" do
-      before { REDIS.set(full_key, "processing", nx: true, ex: processing_ttl) }
+      before { Rails.cache.write(full_key, "processing", expires_in: processing_ttl) }
 
       it "returns a too_many_requests failure without executing the block" do
         result = service.call
@@ -76,14 +78,14 @@ describe IdempotentService do
     end
 
     context "when the key already contains success data (Subsequent Call)" do
-      before { REDIS.set(full_key, Marshal.dump(success_result), ex: success_ttl) }
+      before { Rails.cache.write(full_key, success_result, expires_in: success_ttl) }
 
       it "returns the cached result object directly" do
         result = service.call
 
         expect(block_spy[:executed]).to be false
         expect(result.success?).to be true
-        expect(result.data).to eq(success_data)
+        expect(result.data).to eq(success_result.data)
         expect(result.status).to eq(:created)
       end
     end
