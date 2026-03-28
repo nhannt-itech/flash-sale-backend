@@ -7,7 +7,7 @@ module ServiceResponder
     ServiceResult.success(data, status: status)
   end
 
-  def failure(errors, status: :unprocessable_entity)
+  def failure(errors, status: :unprocessable_content)
     ServiceResult.failure(errors, status: status)
   end
 end

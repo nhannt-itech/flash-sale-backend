@@ -6,20 +6,27 @@ module ApiValidatable
 
     def initialize(errors)
       @errors = errors
+
       super("Validation Failed")
     end
   end
 
-  private
+  included do
+    rescue_from ValidationError, with: :handle_validation_error
+  end
 
-  def validate_with!(contract_class)
-    contract = contract_class.new
-    result = contract.call(params.to_unsafe_h)
+  def validate_with!(contract_class, input_params = params.to_unsafe_h)
+    clean_input = input_params.except(:controller, :action)
+    result      = contract_class.new.call(clean_input)
 
-    if result.failure?
-      raise ValidationError.new(result.errors.to_h)
-    end
+    raise ValidationError.new(result.errors.to_h) if result.failure?
 
     result.to_h
+  end
+
+  private
+
+  def handle_validation_error(e)
+    render json: { errors: e.errors }, status: :unprocessable_content
   end
 end

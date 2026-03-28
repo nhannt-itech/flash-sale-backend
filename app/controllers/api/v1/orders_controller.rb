@@ -6,7 +6,7 @@ module Api
       def create
         order_params = validate_with!(Orders::CreateContract)
 
-        result = ::IdempotentService.call(idempotency_key) do
+        result = IdempotentService.call(idempotency_key) do
           ::Orders::PlaceOrderService.call(order_params)
         end
 
@@ -15,7 +15,7 @@ module Api
 
       private
 
-      def idempotency_key = "orders:#{request.headers['X-Idempotency-Key']}"
+      def idempotency_key = "orders:#{super}"
     end
   end
 end
