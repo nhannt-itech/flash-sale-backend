@@ -2,12 +2,14 @@ module Idempotentable
   extend ActiveSupport::Concern
 
   def validate_idempotency_key!
-    return if idempotency_key.present?
+    return if request.headers["Idempotency-Key"].present?
 
-    render json: { errors: [ "X-Idempotency-Key header is required" ] }, status: :bad_request
+    render json: { errors: [ "Idempotency-Key header is required" ] }, status: :bad_request
   end
 
+  private
+
   def idempotency_key
-    request.headers["X-Idempotency-Key"]
+    request.headers["Idempotency-Key"]
   end
 end

@@ -14,8 +14,8 @@ describe Idempotentable, type: :controller do
   end
 
   describe '#idempotency_key' do
-    it 'returns the value from X-Idempotency-Key header' do
-      request.headers['X-Idempotency-Key'] = 'test-key-123'
+    it 'returns the value from Idempotency-Key header' do
+      request.headers['Idempotency-Key'] = 'test-key-123'
       get :show, params: { id: 1 }
 
       expect(JSON.parse(response.body)['key']).to eq('test-key-123')
@@ -29,9 +29,9 @@ describe Idempotentable, type: :controller do
   end
 
   describe '#validate_idempotency_key!' do
-    context 'when X-Idempotency-Key header is present' do
+    context 'when Idempotency-Key header is present' do
       it 'allows the request to proceed' do
-        request.headers['X-Idempotency-Key'] = 'unique-key'
+        request.headers['Idempotency-Key'] = 'unique-key'
         post :create
 
         expect(response).to have_http_status(:ok)
@@ -39,19 +39,19 @@ describe Idempotentable, type: :controller do
       end
     end
 
-    context 'when X-Idempotency-Key header is missing' do
+    context 'when Idempotency-Key header is missing' do
       it 'halts the request and renders bad_request error' do
         post :create
 
         json = JSON.parse(response.body)
         expect(response).to have_http_status(:bad_request)
-        expect(json['errors']).to include('X-Idempotency-Key header is required')
+        expect(json['errors']).to include('Idempotency-Key header is required')
       end
     end
 
-    context 'when X-Idempotency-Key header is an empty string' do
+    context 'when Idempotency-Key header is an empty string' do
       it 'renders bad_request error' do
-        request.headers['X-Idempotency-Key'] = ''
+        request.headers['Idempotency-Key'] = ''
         post :create
 
         expect(response).to have_http_status(:bad_request)

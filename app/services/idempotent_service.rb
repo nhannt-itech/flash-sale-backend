@@ -1,8 +1,9 @@
 class IdempotentService < BaseService
   include ServiceResponder
 
-  PROCESSING_TTL   = 30.seconds
-  SUCCESS_TTL      = 24.hours
+  PROCESSING     = "processing"
+  PROCESSING_TTL = 30.seconds
+  SUCCESS_TTL    = 24.hours
 
   def initialize(key, processing_ttl: PROCESSING_TTL, success_ttl: SUCCESS_TTL, &block)
     @cache_key      = "idempotency:#{key}"
@@ -18,37 +19,32 @@ class IdempotentService < BaseService
   private
 
   def first_time_request?
-    Rails.cache.write(
-      @cache_key,
-      :processing,
-      unless_exist: true,
-      expires_in:   @processing_ttl
-    )
+    REDIS.set(@cache_key, PROCESSING, nx: true, ex: @processing_ttl)
   end
 
   def perform_and_cache_result
     result = @block.call
 
     if result.success?
-      Rails.cache.write(@cache_key, result.data, expires_in: @success_ttl)
+      REDIS.set(@cache_key, Marshal.dump(result), ex: @success_ttl)
     else
-      Rails.cache.delete(@cache_key)
+      REDIS.del(@cache_key)
     end
 
     result
   rescue StandardError => e
-    Rails.cache.delete(@cache_key)
+    REDIS.del(@cache_key)
 
     raise e
   end
 
   def previous_result
-    data = Rails.cache.read(@cache_key)
+    result = REDIS.get(@cache_key)
 
-    if data == :processing
+    if result == PROCESSING
       return failure([ "Your request is being processed. Please wait." ], status: :too_many_requests)
     end
 
-    success(data, status: :ok)
+    Marshal.load(result)
   end
 end

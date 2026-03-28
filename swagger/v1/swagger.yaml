@@ -10,7 +10,7 @@ paths:
       tags:
       - Orders
       parameters:
-      - name: X-Idempotency-Key
+      - name: Idempotency-Key
         in: header
         required: true
         description: Unique UUID per logical request
@@ -38,7 +38,7 @@ paths:
                     type: string
                     example: '39.98'
         '400':
-          description: missing X-Idempotency-Key header
+          description: missing Idempotency-Key header
           content:
             application/json:
               schema:
@@ -50,7 +50,7 @@ paths:
                     type: array
                     items:
                       type: string
-                      example: X-Idempotency-Key header is required
+                      example: Idempotency-Key header is required
         '422':
           description: invalid request params
           content:

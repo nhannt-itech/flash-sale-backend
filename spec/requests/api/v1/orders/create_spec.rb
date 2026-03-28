@@ -11,7 +11,7 @@ describe 'Api::V1::Orders', type: :request do
       consumes 'application/json'
       produces 'application/json'
 
-      parameter name: 'X-Idempotency-Key', in: :header, type: :string, required: true,
+      parameter name: 'Idempotency-Key', in: :header, type: :string, required: true,
                 description: 'Unique UUID per logical request'
 
       parameter name: :body, in: :body, required: true, schema: {
@@ -35,7 +35,7 @@ describe 'Api::V1::Orders', type: :request do
                  total_amount: { type: :string, example: '39.98' }
                }
 
-        let(:'X-Idempotency-Key') { SecureRandom.uuid } # rubocop:disable RSpec/VariableName
+        let(:'Idempotency-Key') { SecureRandom.uuid } # rubocop:disable RSpec/VariableName
         let(:body) { valid_body }
 
         run_test! do
@@ -44,16 +44,16 @@ describe 'Api::V1::Orders', type: :request do
         end
       end
 
-      response '400', 'missing X-Idempotency-Key header' do
+      response '400', 'missing Idempotency-Key header' do
         schema type: :object,
                required: %w[errors],
-               properties: { errors: { type: :array, items: { type: :string, example: 'X-Idempotency-Key header is required' } } }
+               properties: { errors: { type: :array, items: { type: :string, example: 'Idempotency-Key header is required' } } }
 
-        let(:'X-Idempotency-Key') { nil } # rubocop:disable RSpec/VariableName
+        let(:'Idempotency-Key') { nil } # rubocop:disable RSpec/VariableName
         let(:body) { valid_body }
 
         run_test! do
-          expect(response.parsed_body['errors']).to include('X-Idempotency-Key header is required')
+          expect(response.parsed_body['errors']).to include('Idempotency-Key header is required')
         end
       end
 
@@ -62,7 +62,7 @@ describe 'Api::V1::Orders', type: :request do
                required: %w[errors],
                properties: { errors: { type: :object, example: { quantity: [ 'must be greater than 0' ] } } }
 
-        let(:'X-Idempotency-Key') { SecureRandom.uuid } # rubocop:disable RSpec/VariableName
+        let(:'Idempotency-Key') { SecureRandom.uuid } # rubocop:disable RSpec/VariableName
         let(:body) { valid_body.merge(quantity: 0, total_amount: '0.00') }
 
         run_test! do
@@ -74,7 +74,7 @@ describe 'Api::V1::Orders', type: :request do
 
   context 'when the same idempotency key is used twice' do
     let(:idempotency_key) { SecureRandom.uuid }
-    let(:headers)         { { 'X-Idempotency-Key' => idempotency_key, 'Content-Type' => 'application/json' } }
+    let(:headers)         { { 'Idempotency-Key' => idempotency_key, 'Content-Type' => 'application/json' } }
 
     it 'returns the same order on duplicate requests' do
       post '/api/v1/orders', params: valid_body.to_json, headers: headers
