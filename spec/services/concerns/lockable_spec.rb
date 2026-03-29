@@ -12,7 +12,7 @@ describe Lockable do
   describe "#with_distributed_lock!" do
     context "when the lock is acquired on the first try" do
       it "executes the block and unlocks afterwards" do
-        allow(redis_mock).to receive(:set).with(lock_key, kind_of(String), nx: true, ex: 5.seconds).and_return(true)
+        allow(redis_mock).to receive(:set).with("distributed_lock:#{lock_key}", kind_of(String), nx: true, ex: 5.seconds).and_return(true)
 
         expect { |b| client.with_distributed_lock!(lock_key, &b) }.to yield_control
 
@@ -65,7 +65,7 @@ describe Lockable do
         custom_ttl = 10.seconds
 
         allow(redis_mock).to receive(:set)
-          .with(lock_key, kind_of(String), nx: true, ex: custom_ttl)
+          .with("distributed_lock:#{lock_key}", kind_of(String), nx: true, ex: custom_ttl)
           .and_return(true)
 
         expect { |b| client.with_distributed_lock!(lock_key, ttl: custom_ttl, &b) }.to yield_control

@@ -7,10 +7,6 @@ describe ApplicationController, type: :controller do
     it 'includes ApiResponder' do
       expect(described_class.ancestors).to include(ApiResponder)
     end
-
-    it 'includes Idempotentable' do
-      expect(described_class.ancestors).to include(Idempotentable)
-    end
   end
 
   describe 'Configuration' do

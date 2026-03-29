@@ -68,11 +68,11 @@ describe IdempotentService do
     context "when the key is in 'processing' state (Concurrent Call)" do
       before { Rails.cache.write(full_key, "processing", expires_in: processing_ttl) }
 
-      it "returns a too_many_requests failure without executing the block" do
+      it "returns a conflict failure without executing the block" do
         result = service.call
 
         expect(block_spy[:executed]).to be false
-        expect(result.status).to eq(:too_many_requests)
+        expect(result.status).to eq(:conflict)
         expect(result.errors.first).to match(/being processed/)
       end
     end
