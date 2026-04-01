@@ -1,3 +1,4 @@
+# Shared configuration for application services (Web & Sidekiq)
 x-app-defaults: &app-defaults
   build: .
   working_dir: /app
@@ -8,11 +9,19 @@ x-app-defaults: &app-defaults
     - REDIS_SIDEKIQ_URL=redis://redis:6379/1
     - REDIS_URL=redis://redis:6379/3
     - POSTGRES_HOST=db
+    - OTEL_EXPORTER_OTLP_ENDPOINT=http://datadog-agent:4318
+    - OTEL_SERVICE_NAME=flash-sale-backend
+  deploy:
+    resources:
+      limits:
+        memory: 350M
   depends_on:
     db:
       condition: service_healthy
     redis:
       condition: service_healthy
+    datadog-agent:
+      condition: service_started
 
 services:
   db:
@@ -22,17 +31,25 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: flash_sale
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
+    deploy:
+      resources:
+        limits:
+          memory: 128M
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -48,6 +65,34 @@ services:
   sidekiq:
     <<: *app-defaults
     command: bundle exec sidekiq
+
+  datadog-agent:
+    image: registry.datadoghq.com/agent:7
+    pid: host
+    env_file:
+      - .env
+    deploy:
+      resources:
+        limits:
+          memory: 300M
+    environment:
+      - DD_API_KEY=${DD_API_KEY}
+      - DD_SITE=us5.datadoghq.com
+      - DD_ENV=development
+      - DD_SERVICE=flash-sale-backend
+      # Logs
+      - DD_LOGS_ENABLED=true
+      - DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true
+      # OTLP HTTP receiver (traces from Rails/Sidekiq)
+      - DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT=0.0.0.0:4318
+      - DD_HOSTNAME=nhan-local-machine
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    ports:
+      - "4318:4318"
 
 volumes:
   postgres_data:
