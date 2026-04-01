@@ -7,9 +7,10 @@ module Lockable
     retry_delay: 0.2.second
   }.freeze
 
-  def with_distributed_lock!(key, **opts)
-    config = DEFAULT_CONFIG.merge(**opts)
+  def with_distributed_lock!(_key, **options)
+    key   = "distributed_lock:#{_key}"
     token = SecureRandom.uuid
+    config = DEFAULT_CONFIG.merge(**options)
 
     unless acquire_lock?(key, token, config)
       raise LockAcquisitionError

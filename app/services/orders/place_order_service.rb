@@ -14,15 +14,14 @@ module Orders
 
     def initialize(params)
       @params   = params
-      @lock_key = "lock:stock:product:#{params[:product_id]}"
     end
 
     def call
-      validation_errors&.tap { |error_result| return error_result }
+      error = validate_business_rules
 
-      lock_key = "lock:stock:product:#{@params[:product_id]}"
+      return error if error.present?
 
-      order = with_distributed_lock!(lock_key) do
+      order = with_distributed_lock!("product-stock:#{@params[:product_id]}") do
         ActiveRecord::Base.transaction do
           # Support for demontration
           sleep @params[:high_load] if @params[:high_load]
@@ -45,7 +44,7 @@ module Orders
 
     private
 
-    def validation_errors
+    def validate_business_rules
       return failure(ERROR[:INVALID_PRODUCT], status: :not_found) if product.blank?
       return failure(ERROR[:PRICE_CHANGED], status: :unprocessable_content) if price_changed?
       return failure(ERROR[:OUT_OF_STOCK], status: :unprocessable_content) if out_of_stock?

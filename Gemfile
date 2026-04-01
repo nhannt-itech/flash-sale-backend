@@ -76,3 +76,10 @@ gem "redis", "~> 5.0"
 gem "discard", "~> 1.3"
 gem "dry-validation"
 gem "blueprinter"
+gem "rack-attack"
+
+gem "bugsnag", "~> 6.29"
+
+gem "opentelemetry-sdk", "~> 1.10"
+gem "opentelemetry-instrumentation-all", "~> 0.91.0"
+gem "opentelemetry-exporter-otlp", "~> 0.32.0"

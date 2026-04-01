@@ -42,7 +42,7 @@ class IdempotentService < BaseService
     result = Rails.cache.read(@cache_key)
 
     if result == PROCESSING
-      return failure([ "Your request is being processed. Please wait." ], status: :too_many_requests)
+      return failure([ "Your request is being processed. Please wait." ], status: :conflict)
     end
 
     result

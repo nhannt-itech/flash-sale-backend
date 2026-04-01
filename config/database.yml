@@ -17,7 +17,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: flash_sale
+    database: <%= ENV.fetch("POSTGRES_DBNAME") { 'flash_sale' } %>
 
   cable:
     <<: *primary_production
