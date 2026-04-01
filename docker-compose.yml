@@ -3,6 +3,9 @@ x-app-defaults: &app-defaults
   working_dir: /app
   env_file:
     - .env
+  networks:
+    - default
+    - dev-shared-network
   environment:
     - REDIS_CACHE_URL=redis://redis:6379/0
     - REDIS_SIDEKIQ_URL=redis://redis:6379/1
@@ -19,8 +22,6 @@ x-app-defaults: &app-defaults
       condition: service_healthy
     redis:
       condition: service_healthy
-    datadog-agent:
-      condition: service_started
 
 services:
   db:
@@ -33,6 +34,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - default
+      - dev-shared-network
     deploy:
       resources:
         limits:
@@ -45,6 +49,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    networks:
+      - default
+      - dev-shared-network
     deploy:
       resources:
         limits:
@@ -65,31 +72,10 @@ services:
     <<: *app-defaults
     command: bundle exec sidekiq
 
-  datadog-agent:
-    image: registry.datadoghq.com/agent:7
-    pid: host
-    env_file:
-      - .env
-    deploy:
-      resources:
-        limits:
-          memory: 300M
-    environment:
-      - DD_API_KEY=${DD_API_KEY}
-      - DD_SITE=us5.datadoghq.com
-      - DD_ENV=production
-      - DD_SERVICE=flash-sale-backend
-      - DD_LOGS_ENABLED=true
-      - DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true
-      - DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT=0.0.0.0:4318
-      - DD_HOSTNAME=nhan-local-machine
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /proc/:/host/proc/:ro
-      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-    ports:
-      - "4318:4318"
-
 volumes:
   postgres_data:
+
+networks:
+  default:
+  dev-shared-network:
+    external: true
