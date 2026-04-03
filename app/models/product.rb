@@ -1,5 +1,9 @@
+# frozen_string_literal: true
+
 class Product < ApplicationRecord
+
   has_one :stock, as: :storable, dependent: :destroy
+
 end
 
 # == Schema Information

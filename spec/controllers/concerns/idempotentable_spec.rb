@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe Idempotentable, type: :controller do
   controller(ActionController::API) do
     include Idempotentable
@@ -5,7 +7,7 @@ describe Idempotentable, type: :controller do
     before_action :validate_idempotency_key!, only: :create
 
     def create
-      with_idempotency(prefix: "custom-prefix") do
+      with_idempotency(prefix: 'custom-prefix') do
         render json: { key: idempotency_key }, status: :ok
       end
     end
@@ -21,13 +23,13 @@ describe Idempotentable, type: :controller do
 
       post :create
 
-      expect(JSON.parse(response.body)['key']).to eq('test-key-123')
+      expect(response.parsed_body['key']).to eq('test-key-123')
     end
 
     it 'returns nil when the header is missing' do
       post :create
 
-      expect(JSON.parse(response.body)['key']).to be_nil
+      expect(response.parsed_body['key']).to be_nil
     end
   end
 
@@ -39,7 +41,7 @@ describe Idempotentable, type: :controller do
         post :create
 
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body)['key']).to eq('unique-key')
+        expect(response.parsed_body['key']).to eq('unique-key')
       end
     end
 
@@ -47,7 +49,7 @@ describe Idempotentable, type: :controller do
       it 'halts the request and renders bad_request error' do
         post :create
 
-        json = JSON.parse(response.body)
+        json = response.parsed_body
 
         expect(response).to have_http_status(:bad_request)
         expect(json['errors']).to include('Idempotency-Key header is required')
@@ -65,13 +67,13 @@ describe Idempotentable, type: :controller do
     end
   end
 
-  describe "#with_idempotency" do
+  describe '#with_idempotency' do
     it 'calls idempotency service' do
       request.headers['Idempotency-Key'] = 'test-key-123'
 
       post :create
 
-      expect(IdempotentService).to have_received(:call).with("custom-prefix:test-key-123")
+      expect(IdempotentService).to have_received(:call).with('custom-prefix:test-key-123')
     end
   end
 end

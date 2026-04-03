@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe ApiResponder, type: :controller do
   controller(ActionController::API) do
     include ApiResponder
@@ -12,7 +14,9 @@ describe ApiResponder, type: :controller do
   end
 
   describe '#render_result' do
-    let(:data_struct) { Struct.new(:id, :status, :total_amount, :hidden_field).new(100, 'completed', 150000, 'secret') }
+    let(:data_struct) do
+      Struct.new(:id, :status, :total_amount, :hidden_field).new(100, 'completed', 150_000, 'secret')
+    end
 
     before do
       test_blueprint = Class.new(Blueprinter::Base) do
@@ -29,13 +33,13 @@ describe ApiResponder, type: :controller do
         allow(controller).to receive(:service_result).and_return(result)
         get :index, params: { blueprint_class: 'TestOrderBlueprint' }
 
-        json = JSON.parse(response.body)
+        json = response.parsed_body
 
         expect(response).to have_http_status(:ok)
         expect(json).to include(
-          'id' => 100,
-          'status' => 'completed',
-          'total_amount' => 150000
+          'id'           => 100,
+          'status'       => 'completed',
+          'total_amount' => 150_000,
         )
         expect(json).not_to have_key('hidden_field')
       end
@@ -47,18 +51,18 @@ describe ApiResponder, type: :controller do
 
         get :index
 
-        expect(JSON.parse(response.body)).to eq(raw_data)
+        expect(response.parsed_body).to eq(raw_data)
       end
     end
 
     context 'when result is failure' do
       it 'renders detailed error messages and correct status' do
-        errors = [ 'Insufficient balance', 'Item not found' ]
+        errors = ['Insufficient balance', 'Item not found']
         result = ServiceResult.failure(errors, status: :unprocessable_content)
         allow(controller).to receive(:service_result).and_return(result)
         get :index
 
-        json = JSON.parse(response.body)
+        json = response.parsed_body
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(json).to have_key('errors')
@@ -71,9 +75,9 @@ describe ApiResponder, type: :controller do
         allow(controller).to receive(:service_result).and_return(result)
         get :index
 
-        json = JSON.parse(response.body)
+        json = response.parsed_body
         expect(response).to have_http_status(:bad_request)
-        expect(json['errors']).to eq([ 'Single error' ])
+        expect(json['errors']).to eq(['Single error'])
       end
     end
   end

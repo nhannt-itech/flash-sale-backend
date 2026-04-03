@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe Orders::CreateRecordService do
   subject(:result) { described_class.new(params, user: user).call }
 
@@ -8,7 +10,7 @@ describe Orders::CreateRecordService do
       product_id:   product.id,
       quantity:     2,
       unit_price:   50.0,
-      total_amount: 100.0
+      total_amount: 100.0,
     }
   end
 
@@ -22,7 +24,7 @@ describe Orders::CreateRecordService do
         expect(result).to have_attributes(
           user:         user,
           total_amount: 100.0,
-          status:       'pending'
+          status:       'pending',
         )
       end
 
@@ -36,7 +38,7 @@ describe Orders::CreateRecordService do
         expect(result.order_item).to have_attributes(
           product_id: product.id,
           quantity:   2,
-          unit_price: 50.0
+          unit_price: 50.0,
         )
       end
 

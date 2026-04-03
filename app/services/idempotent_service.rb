@@ -1,7 +1,10 @@
+# frozen_string_literal: true
+
 class IdempotentService < BaseService
+
   include ServiceResponder
 
-  PROCESSING     = "processing"
+  PROCESSING     = 'processing'
   PROCESSING_TTL = 30.seconds
   SUCCESS_TTL    = 24.hours
 
@@ -32,7 +35,7 @@ class IdempotentService < BaseService
     end
 
     result
-  rescue StandardError => e
+  rescue => e
     Rails.cache.delete(@cache_key)
 
     raise e
@@ -41,10 +44,9 @@ class IdempotentService < BaseService
   def previous_result
     result = Rails.cache.read(@cache_key)
 
-    if result == PROCESSING
-      return failure([ "Your request is being processed. Please wait." ], status: :conflict)
-    end
+    return failure(['Your request is being processed. Please wait.'], status: :conflict) if result == PROCESSING
 
     result
   end
+
 end

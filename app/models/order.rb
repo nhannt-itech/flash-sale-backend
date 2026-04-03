@@ -1,4 +1,7 @@
+# frozen_string_literal: true
+
 class Order < ApplicationRecord
+
   include Discard::Model
 
   PAYMENT_TIMEOUT = 15.minutes
@@ -12,15 +15,16 @@ class Order < ApplicationRecord
   has_many :payments, dependent: :restrict_with_exception
 
   enum :status, {
-    pending: 0,
-    paid: 1,
+    pending:   0,
+    paid:      1,
     cancelled: 2,
-    expired: 3
+    expired:   3,
   }, default: :pending
 
-  scope :to_be_expired, -> { kept.pending.where("expires_at <= ?", Time.current) }
+  scope :to_be_expired, -> { kept.pending.where(expires_at: ..Time.current) }
 
   accepts_nested_attributes_for :order_item
+
 end
 
 # == Schema Information

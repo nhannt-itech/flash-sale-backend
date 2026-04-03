@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 Bugsnag.configure do |config|
-  config.api_key = ENV.fetch("BUG_SNAG_KEY")
+  config.api_key = ENV.fetch('BUG_SNAG_KEY')
 end

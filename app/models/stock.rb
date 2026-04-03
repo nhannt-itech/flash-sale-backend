@@ -1,6 +1,9 @@
-# app/models/stock.rb
+# frozen_string_literal: true
+
 class Stock < ApplicationRecord
+
   belongs_to :storable, polymorphic: true
+
 end
 
 # == Schema Information

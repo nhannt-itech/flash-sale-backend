@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe ApplicationController, type: :controller do
   describe 'Included Modules' do
     it 'includes ApiValidatable' do

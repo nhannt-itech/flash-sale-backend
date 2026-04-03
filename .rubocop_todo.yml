@@ -1,0 +1,4 @@
+Rails/DeprecatedActiveModelErrorsMethods:
+  Exclude:
+    - 'app/controllers/concerns/api_validatable.rb'
+

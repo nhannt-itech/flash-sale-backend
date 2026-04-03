@@ -1,4 +1,7 @@
+# frozen_string_literal: true
+
 module ServiceResponder
+
   extend ActiveSupport::Concern
 
   private
@@ -10,4 +13,5 @@ module ServiceResponder
   def failure(errors, status: :unprocessable_content)
     ServiceResult.failure(errors, status: status)
   end
+
 end

@@ -1,5 +1,8 @@
+# frozen_string_literal: true
+
 module Stocks
   class ReserveService < BaseService
+
     class InsufficientStockError < StandardError; end
 
     def initialize(storable, quantity)
@@ -10,11 +13,10 @@ module Stocks
     def call
       stock = Stock.find_by!(storable: @storable)
 
-      if stock.quantity < @quantity
-        raise InsufficientStockError
-      end
+      raise InsufficientStockError if stock.quantity < @quantity
 
       stock.update!(quantity: stock.quantity - @quantity)
     end
+
   end
 end

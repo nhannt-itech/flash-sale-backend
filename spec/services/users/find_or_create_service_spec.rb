@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe Users::FindOrCreateService do
   subject(:result) { described_class.call(identifier) }
 
@@ -7,17 +9,17 @@ describe Users::FindOrCreateService do
     let!(:existing_user) { User.create!(identifier: identifier) }
 
     it 'returns the existing user' do
-      expect {
+      expect do
         expect(result).to eq(existing_user)
-      }.not_to change(User, :count)
+      end.not_to change(User, :count)
     end
   end
 
   context 'when user does not exist' do
     it 'creates and returns a new user' do
-      expect {
+      expect do
         expect(result.identifier).to eq(identifier)
-      }.to change(User, :count).by(1)
+      end.to change(User, :count).by(1)
     end
   end
 
