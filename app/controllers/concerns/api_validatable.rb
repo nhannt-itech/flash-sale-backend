@@ -1,14 +1,19 @@
+# frozen_string_literal: true
+
 module ApiValidatable
+
   extend ActiveSupport::Concern
 
   class ValidationError < StandardError
+
     attr_reader :errors
 
     def initialize(errors)
       @errors = errors
 
-      super("Validation Failed")
+      super('Validation Failed')
     end
+
   end
 
   included do
@@ -19,14 +24,15 @@ module ApiValidatable
     clean_input = input_params.except(:controller, :action)
     result      = contract_class.new.call(clean_input)
 
-    raise ValidationError.new(result.errors.to_h) if result.failure?
+    raise ValidationError, result.errors.to_h if result.failure?
 
     result.to_h
   end
 
   private
 
-  def handle_validation_error(e)
-    render json: { errors: e.errors }, status: :unprocessable_content
+  def handle_validation_error(err)
+    render json: { errors: err.errors }, status: :unprocessable_content
   end
+
 end

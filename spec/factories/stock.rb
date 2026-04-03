@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # spec/factories/stocks.rb
 FactoryBot.define do
   factory :stock do

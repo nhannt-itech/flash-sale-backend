@@ -1,9 +1,11 @@
+# frozen_string_literal: true
+
 require 'simplecov'
 require 'simplecov_json_formatter'
 
 SimpleCov.formatters = SimpleCov::Formatter::MultiFormatter.new([
   SimpleCov::Formatter::HTMLFormatter,
-  SimpleCov::Formatter::JSONFormatter
+  SimpleCov::Formatter::JSONFormatter,
 ])
 
 SimpleCov.start 'rails' do
@@ -34,4 +36,4 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
 end
 
-Dir[Rails.root.join('spec/support/**/*.rb')].each { |f| require f }
+Rails.root.glob('spec/support/**/*.rb').each { |f| require f }

@@ -1,20 +1,27 @@
+# frozen_string_literal: true
+
 module Lockable
+
   class LockAcquisitionError < StandardError; end
+
+  UNLOCK_SCRIPT = <<~LUA
+    if redis.call("get", KEYS[1]) == ARGV[1] then
+      redis.call("del", KEYS[1])
+    end
+  LUA
 
   DEFAULT_CONFIG = {
     ttl:         5.seconds,
     retry_count: 10,
-    retry_delay: 0.2.second
+    retry_delay: 0.2.seconds,
   }.freeze
 
-  def with_distributed_lock!(_key, **options)
-    key   = "distributed_lock:#{_key}"
+  def with_distributed_lock!(origin_key, **)
+    key   = "distributed_lock:#{origin_key}"
     token = SecureRandom.uuid
-    config = DEFAULT_CONFIG.merge(**options)
+    config = DEFAULT_CONFIG.merge(**)
 
-    unless acquire_lock?(key, token, config)
-      raise LockAcquisitionError
-    end
+    raise LockAcquisitionError unless acquire_lock?(key, token, config)
 
     yield
   ensure
@@ -39,13 +46,8 @@ module Lockable
     false
   end
 
-  UNLOCK_SCRIPT = <<~LUA
-    if redis.call("get", KEYS[1]) == ARGV[1] then
-      redis.call("del", KEYS[1])
-    end
-  LUA
-
   def unlock(key, token)
-    REDIS.eval(UNLOCK_SCRIPT, keys: [ key ], argv: [ token ])
+    REDIS.eval(UNLOCK_SCRIPT, keys: [key], argv: [token])
   end
+
 end

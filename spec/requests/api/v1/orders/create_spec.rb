@@ -1,9 +1,14 @@
+# frozen_string_literal: true
+
 require 'swagger_helper'
 
 describe 'Api::V1::Orders', type: :request do
   let(:user)       { create(:user) }
   let(:product)    { create(:product, :with_stock, price: 19.99) }
-  let(:valid_body) { { quantity: 2, email: user.identifier, product_id: product.id, unit_price: product.price, total_amount: product.price * 2 } }
+  let(:valid_body) do
+    { quantity: 2, email: user.identifier, product_id: product.id, unit_price: product.price,
+   total_amount: product.price * 2 }
+  end
 
   path '/api/v1/orders' do
     post 'Creates an order' do
@@ -15,24 +20,24 @@ describe 'Api::V1::Orders', type: :request do
                 description: 'Unique UUID per logical request'
 
       parameter name: :body, in: :body, required: true, schema: {
-        type: :object,
-        required: %w[quantity email product_id unit_price total_amount],
+        type:       :object,
+        required:   %w[quantity email product_id unit_price total_amount],
         properties: {
           quantity:     { type: :integer, example: 2 },
           email:        { type: :string, example: 'customer@example.com' },
           product_id:   { type: :integer, example: 1 },
           unit_price:   { type: :string, format: 'decimal', example: '19.99' },
-          total_amount: { type: :string, format: 'decimal', example: '39.98' }
-        }
+          total_amount: { type: :string, format: 'decimal', example: '39.98' },
+        },
       }
 
       response '201', 'order created successfully' do
-        schema type: :object,
-               required: %w[id status total_amount],
+        schema type:       :object,
+               required:   %w[id status total_amount],
                properties: {
                  id:           { type: :integer, example: 1 },
                  status:       { type: :string, example: 'pending' },
-                 total_amount: { type: :string, example: '39.98' }
+                 total_amount: { type: :string, example: '39.98' },
                }
 
         let(:'Idempotency-Key') { SecureRandom.uuid } # rubocop:disable RSpec/VariableName
@@ -45,9 +50,10 @@ describe 'Api::V1::Orders', type: :request do
       end
 
       response '400', 'missing Idempotency-Key header' do
-        schema type: :object,
-               required: %w[errors],
-               properties: { errors: { type: :array, items: { type: :string, example: 'Idempotency-Key header is required' } } }
+        schema type:       :object,
+               required:   %w[errors],
+               properties: { errors: { type:  :array,
+                                       items: { type: :string, example: 'Idempotency-Key header is required' } } }
 
         let(:'Idempotency-Key') { nil } # rubocop:disable RSpec/VariableName
         let(:body) { valid_body }
@@ -58,9 +64,9 @@ describe 'Api::V1::Orders', type: :request do
       end
 
       response '422', 'invalid request params' do
-        schema type: :object,
-               required: %w[errors],
-               properties: { errors: { type: :object, example: { quantity: [ 'must be greater than 0' ] } } }
+        schema type:       :object,
+               required:   %w[errors],
+               properties: { errors: { type: :object, example: { quantity: ['must be greater than 0'] } } }
 
         let(:'Idempotency-Key') { SecureRandom.uuid } # rubocop:disable RSpec/VariableName
         let(:body) { valid_body.merge(quantity: 0, total_amount: '0.00') }
