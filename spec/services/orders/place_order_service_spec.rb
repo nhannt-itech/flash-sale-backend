@@ -97,7 +97,7 @@ describe Orders::PlaceOrderService do
     end
   end
 
-  context 'when the product is invalid' do
+  describe 'product is invalid' do
     let(:params) do
       { email: 'buyer@example.com', product_id: 999, quantity: 2, total_amount: 200.00, unit_price: 100.00 }
     end
