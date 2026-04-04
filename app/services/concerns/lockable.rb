@@ -38,7 +38,7 @@ module Lockable
     (retry_count + 1).times do |i|
       return true if REDIS.set(key, token, nx: true, ex: ttl)
 
-      jitter = rand(0.01..0.05)
+      jitter = rand(0.01..0.05).seconds
 
       sleep(retry_delay + jitter) if i < retry_count
     end

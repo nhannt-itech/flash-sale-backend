@@ -16,12 +16,12 @@ class IdempotentService < BaseService
   end
 
   def call
-    first_time_request? ? perform_and_cache_result : previous_result
+    first_request? ? perform_and_cache_result : previous_result
   end
 
   private
 
-  def first_time_request?
+  def first_request?
     Rails.cache.write(@cache_key, PROCESSING, expires_in: @processing_ttl, unless_exist: true)
   end
 
