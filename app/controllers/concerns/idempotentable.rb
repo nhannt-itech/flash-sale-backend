@@ -2,8 +2,6 @@
 
 module Idempotentable
 
-  extend ActiveSupport::Concern
-
   def validate_idempotency_key!
     return if idempotency_key.present?
 
