@@ -2,10 +2,6 @@
 
 module ServiceResponder
 
-  extend ActiveSupport::Concern
-
-  private
-
   def success(data = nil, status: :ok)
     ServiceResult.success(data, status: status)
   end
