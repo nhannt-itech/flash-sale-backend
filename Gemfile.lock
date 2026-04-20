@@ -89,7 +89,7 @@ GEM
       msgpack (~> 1.2)
     brakeman (8.0.4)
       racc
-    bugsnag (6.29.0)
+    bugsnag (6.30.0)
       concurrent-ruby (~> 1.0)
     builder (3.3.0)
     bundler-audit (0.9.3)
@@ -669,7 +669,7 @@ DEPENDENCIES
   blueprinter
   bootsnap
   brakeman
-  bugsnag (~> 6.29)
+  bugsnag (~> 6.30)
   bundler-audit
   debug
   discard (~> 1.3)
