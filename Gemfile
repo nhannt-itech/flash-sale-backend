@@ -73,7 +73,7 @@ group :test do
 end
 
 gem 'blueprinter'
-gem 'bugsnag', '~> 6.29'
+gem 'bugsnag', '~> 6.30'
 gem 'discard', '~> 1.3'
 gem 'dry-validation'
 gem 'opentelemetry-exporter-otlp', '~> 0.32.0'
